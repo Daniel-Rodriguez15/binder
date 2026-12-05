@@ -53,7 +53,7 @@ body.menu #side{transform:none;visibility:visible}
 
 /* ---------- Pantalla principal ---------- */
 #main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-#bar{display:flex;gap:8px;padding:0 8px 8px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+#bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
 #q{flex:1;min-width:0}
 #fCount{background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
 #fCount:empty{display:none}
@@ -102,7 +102,7 @@ body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
 #empty button{margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;height:44px;padding:0 16px;font-weight:600}
 
 /* ---------- Barra inferior: pasar página con el pulgar ---------- */
-#pager{display:flex;align-items:center;gap:10px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+#pager{display:flex;align-items:center;gap:10px;padding:6px 10px 2px;background:var(--panel);border-top:1px solid var(--line)}
 #pager .nav{width:60px;height:48px;font-size:24px;background:var(--panel2)}
 #pager .nav:active:not(:disabled){border-color:var(--accent);color:var(--accent)}
 #pMid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -157,11 +157,10 @@ body.sheet #filters{transform:none;visibility:visible}
 #toast.show{opacity:1}
 
 /* ---------- Mi binder ---------- */
-#tabs{padding:8px;background:var(--panel)}
-#tabs .seg button{height:38px;font-weight:600}
+#tabs{order:9;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--panel)}
+#tabs .seg button{height:42px;font-weight:700;font-size:15px}
 body.mode-mine{--pw:min(calc(100vw - 24px), calc((100dvh - 184px - env(safe-area-inset-bottom)) * .69))}
 body.mode-mine #bar,body.mode-mine #prog,body.mode-mine #filters{display:none!important}
-body.mode-mine #tabs{border-bottom:1px solid var(--line)}
 body.mode-cat #bMenu{display:none}
 body.mode-mine #hInfo h2::after{content:" ✎"}
 #banner{display:none;align-items:center;gap:10px;padding:6px 12px;min-height:56px;background:#2a2710;border-bottom:1px solid var(--accent);font-size:13px;line-height:1.3}
@@ -200,7 +199,8 @@ body.act #act{display:flex}
   .set:hover{background:var(--panel2)}
   .set img{width:24px;height:24px}.set b{font-size:14px}.set small{font-size:11px}
   #bar{padding:0 14px 10px}
-  #tabs{padding:10px 14px}#tabs .seg{max-width:420px}
+  #tabs{order:0;padding:10px 14px}#tabs .seg{max-width:420px}#tabs .seg button{height:38px;font-size:14px}
+  body.mode-mine #tabs{border-bottom:1px solid var(--line)}
   body.mode-mine{--pw:max(230px, min(calc((100vw - var(--side) - 150px) / 2), calc((100dvh - 250px) * .69)))}
   #scrim{z-index:24}
   #act{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:340px;border-radius:14px;border:1px solid var(--line)}
@@ -265,7 +265,7 @@ body.act #act{display:flex}
 </aside>
 
 <main id="main">
-  <div id="tabs"><div class="seg"><button data-m="mine">Mi binder</button><button data-m="cat">Catálogo de cartas</button></div></div>
+  <div id="tabs"><div class="seg"><button data-m="mine">📒 Mi binder</button><button data-m="cat">🔎 Catálogo</button></div></div>
   <div id="bar">
     <button id="menuBtn" class="ibtn" aria-label="Colecciones">☰</button>
     <input id="q" class="field" type="search" placeholder="Buscar carta…" autocomplete="off" enterkeyhint="search">
@@ -758,11 +758,9 @@ function saveHash() {
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 function readHash() {
+  // Siempre se abre en Mi binder; del enlace solo se respeta la página del binder
   const [a, p] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const n = Math.max(0, (parseInt(p) || 1) - 1);
-  if (a === 'todas') { st.mode = 'cat'; st.scope = 'all'; st.page = n; }
-  else if (setById.has(a)) { st.mode = 'cat'; st.set = a; st.page = n; }
-  else st.bpage = n;
+  if (a === 'mi') st.bpage = Math.max(0, (parseInt(p) || 1) - 1);
 }
 
 /* ---------- Eventos ---------- */
@@ -861,6 +859,16 @@ $('stage').addEventListener('touchstart', e => sx = e.touches[0].clientX, {passi
 $('stage').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
 let lastPer = perView();
 addEventListener('resize', () => { const p = perView(); if (p !== lastPer) { st.page = Math.floor(st.page * lastPer / p); st.bpage = Math.floor(st.bpage * lastPer / p); lastPer = p; closePanels(); } render(); });
+
+/* ---------- Versión: si hay una más nueva publicada, recargar ---------- */
+const BUILD = '2026-12-04-d';
+if (location.protocol.startsWith('http')) fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(v => {
+  if (!v || v.build === BUILD) return;
+  let tried = ''; try { tried = sessionStorage.getItem('binder-reload'); } catch {}
+  if (tried === v.build) return;
+  try { sessionStorage.setItem('binder-reload', v.build); } catch { return; }
+  location.replace(location.pathname + '?v=' + encodeURIComponent(v.build) + location.hash);
+}).catch(() => {});
 
 /* ---------- Inicio ---------- */
 initFilters();
