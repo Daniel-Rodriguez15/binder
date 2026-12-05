@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binder Pokémon TCG</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a; --text:#e8eaf0; --muted:#8d94a5;
+  --accent:#ffcb05; --accent-ink:#1a1500; --ok:#3ddc84; --side:300px;
+  --pw:max(230px, min(calc((100vw - var(--side) - 150px) / 2), calc((100vh - 285px) * .69)));
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#333a48;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Barra lateral ---------- */
+#side{width:var(--side);flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#side header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+#side h1{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+#side h1 i{width:18px;height:18px;border-radius:50%;background:linear-gradient(#e33 0 45%,#111 45% 55%,#fff 55%);border:2px solid #111;box-shadow:0 0 0 1px #555;flex:none}
+.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+.field:focus{border-color:var(--accent)}
+#allBtn{margin-top:8px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between}
+#allBtn.on{border-color:var(--accent);color:var(--accent)}
+#setList{overflow:auto;flex:1;padding:6px 8px 20px}
+#setList details{margin-top:4px}
+#setList summary{cursor:pointer;padding:8px 6px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;justify-content:space-between;list-style:none}
+#setList summary::-webkit-details-marker{display:none}
+#setList summary:hover{color:var(--text)}
+.set{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px}
+.set:hover{background:var(--panel2)}
+.set.on{background:#2a2710;box-shadow:inset 3px 0 var(--accent)}
+.set img{width:24px;height:24px;object-fit:contain}
+.set b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set small{color:var(--muted);font-size:11px}
+.set .cnt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.set .cnt.some{color:var(--ok)}
+#sideFoot{border-top:1px solid var(--line);padding:10px 12px}
+#sideFoot small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+#sideFoot div{display:flex;gap:8px}
+#sideFoot button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+#sideFoot button:hover{border-color:var(--accent);color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222733;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:30;box-shadow:0 8px 30px #000a;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+
+/* ---------- Principal ---------- */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#bar{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center;flex-wrap:wrap}
+#menuBtn{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+#q{flex:1;min-width:180px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{background:var(--panel2);border:0;padding:8px 11px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+#filters{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#filters select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:190px}
+#types{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 9px 4px 6px;font-size:12px;display:flex;align-items:center;gap:5px;color:var(--muted)}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.chip.on{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--panel2))}
+#clear{background:none;border:0;color:var(--accent);padding:6px;display:none}
+#clear.show{display:block}
+
+#head{display:flex;align-items:center;gap:14px;padding:10px 18px 0;min-height:58px}
+#head img{height:44px;max-width:150px;object-fit:contain}
+#head h2{margin:0;font-size:18px;line-height:1.2}
+#head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+#prog{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);min-width:150px}
+#prog .track{height:6px;background:var(--panel2);border-radius:3px;margin-top:5px;overflow:hidden}
+#prog .track i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;overflow:auto}
+.nav{flex:none;width:44px;height:84px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px}
+.nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.nav:disabled{opacity:.25;cursor:default}
+
+/* ---------- El binder ---------- */
+#binder{display:flex;background:linear-gradient(145deg,#2b2f3a,#16181e);padding:12px;border-radius:16px;box-shadow:0 18px 50px #000a,inset 0 1px #ffffff14;position:relative;flex:none}
+#binder.next{animation:fn .22s ease-out}#binder.prev{animation:fp .22s ease-out}
+@keyframes fn{from{opacity:.3;transform:translateX(26px)}}
+@keyframes fp{from{opacity:.3;transform:translateX(-26px)}}
+.page{width:var(--pw);display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:4%;background:#0b0c10;border-radius:8px;position:relative;align-content:start}
+.page::after{content:attr(data-n);position:absolute;bottom:.4%;left:0;right:0;text-align:center;font-size:10px;color:#4b5263}
+.page+.page{margin-left:34px}
+#binder.two::before{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:26px;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 50%,#cfd4de 0 5px,#5b6170 6px 7px,transparent 8px) center 16%/26px 33% repeat-y, linear-gradient(90deg,#0c0d11,#23262f 50%,#0c0d11)}
+.pocket{aspect-ratio:63/88;position:relative;border-radius:5.5%;background:linear-gradient(160deg,#1a1d25,#111319);box-shadow:inset 0 0 0 1px #ffffff12;overflow:hidden}
+.pocket.empty{background:repeating-linear-gradient(135deg,#12141a 0 8px,#101217 8px 16px)}
+.pocket .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;font-size:11px;color:var(--muted);gap:2px}
+.pocket .ph b{color:var(--text);font-weight:600}
+.pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.5%;cursor:zoom-in;transition:transform .15s,filter .2s}
+.pocket:hover img{transform:scale(1.03)}
+.pocket::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff1c 0,transparent 28%,transparent 72%,#ffffff0d);border-radius:inherit}
+body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
+.own{position:absolute;top:4%;right:5%;width:24px;height:24px;border-radius:50%;border:2px solid #fff9;background:#000a;color:transparent;font-size:14px;line-height:1;padding:0;z-index:2;opacity:0;transition:opacity .15s}
+.pocket:hover .own,.own:focus-visible{opacity:1}
+.pocket.have .own{opacity:1;background:var(--ok);border-color:var(--ok);color:#042}
+.tag{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:10px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;color:#cfd3dd;text-align:center}
+#empty{text-align:center;color:var(--muted);max-width:360px}
+#empty button{margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;font-weight:600}
+
+#pager{display:flex;align-items:center;gap:12px;padding:8px 18px 12px;justify-content:center;color:var(--muted);font-size:13px}
+#pager input[type=range]{width:min(380px,40vw);accent-color:var(--accent)}
+#pager label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#pager span{min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- Detalle ---------- */
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:16px;gap:10px}
+#modal.show{display:flex}
+#mbox{display:flex;gap:26px;align-items:center;max-width:980px;max-height:100%}
+#mimg{height:min(84vh,680px);aspect-ratio:63/88;border-radius:4.5%;box-shadow:0 20px 60px #000;background:var(--panel2);object-fit:cover}
+#minfo{width:290px;flex:none}
+#minfo h3{margin:0 0 4px;font-size:24px}
+#minfo .sub{color:var(--muted);margin-bottom:14px}
+#minfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 18px}
+#minfo dt{color:var(--muted)}#minfo dd{margin:0}
+#minfo button{display:block;width:100%;border-radius:8px;padding:10px;border:1px solid var(--line);background:var(--panel2);margin-top:8px}
+#mown.on{background:var(--ok);border-color:var(--ok);color:#042;font-weight:600}
+#mclose{position:absolute;top:14px;right:18px;background:none;border:0;font-size:30px;color:#fff}
+
+@media (max-width:1000px){
+  :root{--pw:max(220px, min(calc(100vw - 30px), calc((100vh - 300px) * .69)))}
+  #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);transition:transform .2s;width:min(320px,88vw)}
+  body.menu #side{transform:none;box-shadow:0 0 0 100vw #000a}
+  #menuBtn{display:block}
+  .nav{display:none}
+  #head img{height:32px}#prog{min-width:90px}
+  #mbox{flex-direction:column;overflow:auto;gap:14px}#mimg{height:auto;width:min(78vw,340px)}#minfo{width:min(86vw,340px)}
+  #pager span{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <header>
+    <h1><i></i>Binder Pokémon TCG</h1>
+    <input id="setQ" class="field" type="search" placeholder="Buscar colección…" autocomplete="off">
+    <button id="allBtn"><span>Todas las colecciones</span><span id="allCnt"></span></button>
+  </header>
+  <nav id="setList"></nav>
+  <footer id="sideFoot">
+    <small id="saveInfo"></small>
+    <div><button id="exportBtn" title="Descarga un archivo con las cartas que tienes marcadas">⬇ Exportar</button>
+    <button id="importBtn" title="Carga un archivo exportado antes">⬆ Importar</button></div>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </footer>
+</aside>
+
+<main id="main">
+  <div id="bar">
+    <button id="menuBtn" aria-label="Colecciones">☰</button>
+    <input id="q" class="field" type="search" placeholder="Buscar carta por nombre, número o ilustrador…  ( / )" autocomplete="off">
+    <div class="seg" id="scope">
+      <button data-v="set">Esta colección</button>
+      <button data-v="all">Todas</button>
+    </div>
+  </div>
+  <div id="filters">
+    <div id="types"></div>
+    <select id="fSuper" title="Clase de carta"></select>
+    <select id="fSub" title="Subtipo"></select>
+    <select id="fRar" title="Rareza"></select>
+    <select id="fOwn" title="Mi colección">
+      <option value="all">Tengo y me faltan</option><option value="have">Solo las que tengo</option><option value="miss">Solo las que me faltan</option>
+    </select>
+    <select id="fSort" title="Orden">
+      <option value="set">Orden de colección</option><option value="name">Nombre A–Z</option><option value="hp">PS (mayor primero)</option><option value="dex">N.º de Pokédex</option>
+    </select>
+    <button id="clear">Limpiar filtros ✕</button>
+  </div>
+  <div id="head">
+    <img id="hLogo" alt="">
+    <div><h2 id="hTitle"></h2><p id="hSub"></p></div>
+    <div id="prog"><span id="pTxt"></span><div class="track"><i id="pBar"></i></div></div>
+  </div>
+  <div id="stage">
+    <button class="nav" id="prev" aria-label="Página anterior">‹</button>
+    <div id="binder"></div>
+    <div id="empty" hidden></div>
+    <button class="nav" id="next" aria-label="Página siguiente">›</button>
+  </div>
+  <div id="pager">
+    <button class="nav" id="prev2" style="width:38px;height:32px;font-size:16px;display:none">‹</button>
+    <input id="slider" type="range" min="0" max="0" value="0" aria-label="Página">
+    <span id="pInfo"></span>
+    <button class="nav" id="next2" style="width:38px;height:32px;font-size:16px;display:none">›</button>
+    <label title="Oscurece las cartas que aún no tienes"><input type="checkbox" id="dim"> Resaltar las que tengo</label>
+  </div>
+</main>
+
+<div id="modal">
+  <button id="mclose" aria-label="Cerrar">×</button>
+  <button class="nav" id="mprev">‹</button>
+  <div id="mbox">
+    <img id="mimg" alt="">
+    <div id="minfo">
+      <h3 id="mname"></h3><div class="sub" id="msub"></div>
+      <dl id="mdl"></dl>
+      <button id="mown"></button>
+      <button id="mset">Ver su colección en el binder</button>
+    </div>
+  </div>
+  <button class="nav" id="mnext">›</button>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+'use strict';
+const D = window.BINDER_DATA;
+const $ = id => document.getElementById(id);
+if (!D) { document.body.innerHTML = '<p style="padding:30px">No se encontró <b>data.js</b>. Ejecuta <code>node actualizar-datos.mjs</code> en esta carpeta.</p>'; return; }
+
+const IMG = 'https://images.pokemontcg.io/';
+const TYPE_ES = {Colorless:'Incoloro',Darkness:'Oscuridad',Dragon:'Dragón',Fairy:'Hada',Fighting:'Lucha',Fire:'Fuego',Grass:'Planta',Lightning:'Rayo',Metal:'Metal',Psychic:'Psíquico',Water:'Agua'};
+const TYPE_C = {Colorless:'#a8a89a',Darkness:'#4b5a6b',Dragon:'#b8983a',Fairy:'#e667b0',Fighting:'#c8642c',Fire:'#e8452e',Grass:'#4caf50',Lightning:'#f2c200',Metal:'#8a9aa8',Psychic:'#a55fc4',Water:'#3d9be9'};
+const SUPER_ES = {'Pokémon':'Pokémon',Trainer:'Entrenador',Energy:'Energía'};
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => { const [y,m,dd] = d.split('/').map(Number); return new Date(y, m-1, dd).toLocaleDateString('es', {year:'numeric', month:'short', day:'numeric'}); };
+
+/* ---------- Datos ---------- */
+const sets = D.sets.slice().sort((a,b) => b.date.localeCompare(a.date));
+const setById = new Map(sets.map(s => [s.id, s]));
+const cards = [];
+sets.forEach((s, order) => {
+  s.list = s.cards.map((r, pos) => {
+    const c = { set:s, order, pos, n:r[0], name:r[1], st:r[2], ty:r[3], rar:r[4], sub:r[5], hp:r[6], ar:r[7], dex:r[8],
+      small: r[9] || `${IMG}${s.id}/${r[0]}.png`, large: r[10] || `${IMG}${s.id}/${r[0]}_hires.png`,
+      key: s.id + '-' + r[0] };
+    c.q = norm(c.name) + ' ' + norm(D.artists[c.ar] || '');
+    cards.push(c);
+    return c;
+  });
+  delete s.cards;
+});
+
+/* ---------- Mi colección (se guarda en este navegador) ---------- */
+let owned = {};
+try { owned = JSON.parse(localStorage.getItem('binder-owned') || '{}'); } catch {}
+const saveOwned = () => { try { localStorage.setItem('binder-owned', JSON.stringify(owned)); } catch {} renderSaveInfo(); };
+const cardKeys = new Set(cards.map(c => c.key));
+const ownedCount = () => Object.keys(owned).length;
+function renderSaveInfo() { $('saveInfo').textContent = `${ownedCount().toLocaleString('es')} cartas marcadas · guardado en este navegador`; }
+let toastT; function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3500); }
+function exportData() {
+  const data = { app:'binder-pokemon-tcg', version:1, exported:new Date().toISOString(), owned:Object.keys(owned).sort() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type:'application/json'}));
+  a.download = `binder-pokemon-${data.exported.slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Exportadas ${data.owned.length.toLocaleString('es')} cartas`);
+}
+async function importData(file) {
+  let keys;
+  try {
+    const j = JSON.parse(await file.text());
+    keys = Array.isArray(j) ? j : Array.isArray(j.owned) ? j.owned : (j.owned && typeof j.owned === 'object') ? Object.keys(j.owned) : null;
+    if (!keys) throw 0;
+  } catch { return toast('Ese archivo no es un binder exportado válido'); }
+  const valid = [...new Set(keys.filter(k => typeof k === 'string' && cardKeys.has(k)))];
+  const unknown = keys.length - valid.length;
+  if (!valid.length) return toast('El archivo no trae cartas reconocibles');
+  let merge = true;
+  if (ownedCount()) merge = confirm(`El archivo trae ${valid.length} cartas y ya tienes ${ownedCount()} marcadas.
+
+Aceptar = combinar con las que ya tienes
+Cancelar = reemplazar todo por el archivo`);
+  if (!merge) owned = {};
+  for (const k of valid) owned[k] = 1;
+  saveOwned(); renderSets(); refresh(true);
+  toast(`Importadas ${valid.length.toLocaleString('es')} cartas` + (unknown ? ` (${unknown} no reconocidas)` : ''));
+}
+const ownedIn = s => s.list.reduce((n,c) => n + (owned[c.key] ? 1 : 0), 0);
+
+/* ---------- Estado ---------- */
+const st = { set: sets[0].id, scope:'set', q:'', types:new Set(), sup:-1, sub:-1, rar:-1, own:'all', sort:'set', page:0 };
+let view = [];
+const mobile = () => matchMedia('(max-width:1000px)').matches;
+const perView = () => mobile() ? 9 : 18;
+
+/* ---------- Barra lateral ---------- */
+function renderSets() {
+  const q = norm($('setQ').value.trim());
+  const groups = new Map();
+  for (const s of sets) {
+    if (q && !norm(s.name + ' ' + s.series + ' ' + s.code).includes(q)) continue;
+    if (!groups.has(s.series)) groups.set(s.series, []);
+    groups.get(s.series).push(s);
+  }
+  let h = '';
+  for (const [series, list] of groups) {
+    h += `<details open><summary><span>${esc(series)}</span><span>${list.length}</span></summary>`;
+    for (const s of list) {
+      const o = ownedIn(s);
+      h += `<button class="set${st.scope==='set' && s.id===st.set ? ' on' : ''}" data-id="${esc(s.id)}">
+        <img loading="lazy" src="${esc(s.symbol)}" alt="" onerror="this.style.visibility='hidden'">
+        <span style="min-width:0"><b>${esc(s.name)}</b><small>${s.date.slice(0,4)} · ${s.list.length} cartas</small></span>
+        <span class="cnt${o ? ' some' : ''}">${o ? o + '/' + s.list.length : ''}</span></button>`;
+    }
+    h += '</details>';
+  }
+  $('setList').innerHTML = h || '<p style="padding:14px;color:var(--muted)">Ninguna colección coincide.</p>';
+  $('allBtn').classList.toggle('on', st.scope === 'all');
+}
+
+/* ---------- Filtros ---------- */
+function fillSelect(el, first, items) {
+  el.innerHTML = `<option value="-1">${first}</option>` + items.map(([v,t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+}
+function initFilters() {
+  $('types').innerHTML = D.types.map((t,i) => [t,i]).sort((a,b) => TYPE_ES[a[0]].localeCompare(TYPE_ES[b[0]], 'es'))
+    .map(([t,i]) => `<button class="chip" data-t="${i}" style="--c:${TYPE_C[t] || '#888'}"><i></i>${esc(TYPE_ES[t] || t)}</button>`).join('');
+  fillSelect($('fSuper'), 'Clase: todas', D.supertypes.map((s,i) => [i, SUPER_ES[s] || s]));
+  const sorted = arr => arr.map((s,i) => [i,s]).sort((a,b) => a[1].localeCompare(b[1]));
+  fillSelect($('fSub'), 'Subtipo: todos', sorted(D.subtypes));
+  fillSelect($('fRar'), 'Rareza: todas', sorted(D.rarities));
+}
+function hasFilters() { return st.q || st.types.size || st.sup >= 0 || st.sub >= 0 || st.rar >= 0 || st.own !== 'all'; }
+
+function compute() {
+  let list = st.scope === 'all' ? cards : setById.get(st.set).list;
+  const q = norm(st.q.trim());
+  if (hasFilters()) {
+    const words = q.split(/\s+/).filter(Boolean);
+    const numQ = /^#?\d+[a-z]?$/.test(q) ? q.replace('#','') : null;
+    list = list.filter(c => {
+      if (st.sup >= 0 && c.st !== st.sup) return false;
+      if (st.rar >= 0 && c.rar !== st.rar) return false;
+      if (st.sub >= 0 && !c.sub.includes(st.sub)) return false;
+      if (st.types.size && !c.ty.some(t => st.types.has(t))) return false;
+      if (st.own === 'have' && !owned[c.key]) return false;
+      if (st.own === 'miss' && owned[c.key]) return false;
+      if (numQ !== null) return c.n.toLowerCase() === numQ || c.q.includes(q);
+      for (const w of words) if (!c.q.includes(w)) return false;
+      return true;
+    });
+  }
+  if (st.sort !== 'set') {
+    list = list.slice();
+    if (st.sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name) || a.order - b.order);
+    if (st.sort === 'hp') list.sort((a,b) => b.hp - a.hp || a.name.localeCompare(b.name));
+    if (st.sort === 'dex') list.sort((a,b) => (a.dex || 1e6) - (b.dex || 1e6) || a.order - b.order || a.pos - b.pos);
+  }
+  view = list;
+}
+
+/* ---------- Binder ---------- */
+const pagesTotal = () => Math.max(1, Math.ceil(view.length / 9));
+const viewsTotal = () => Math.max(1, Math.ceil(view.length / perView()));
+
+function pocket(c, i) {
+  if (!c) return '<div class="pocket empty"></div>';
+  const tag = st.scope === 'all' ? `<span class="tag">${esc(c.set.name)} · ${esc(c.n)}</span>` : '';
+  return `<div class="pocket${owned[c.key] ? ' have' : ''}" data-i="${i}">
+    <span class="ph"><b>${esc(c.name)}</b>#${esc(c.n)}</span>
+    <img loading="lazy" src="${esc(c.small)}" alt="${esc(c.name)}" onerror="this.remove()">
+    <button class="own" title="Marcar como que la tengo" aria-label="La tengo">✓</button>${tag}</div>`;
+}
+
+function renderBinder(dir) {
+  const per = perView(), two = per === 18;
+  st.page = Math.min(Math.max(0, st.page), viewsTotal() - 1);
+  const b = $('binder'), start = st.page * per;
+  if (!view.length) {
+    b.hidden = true; $('empty').hidden = false;
+    $('empty').innerHTML = '<h3>No hay cartas que coincidan</h3><p>Prueba con otro nombre o quita algún filtro.</p>' +
+      (st.scope === 'set' ? '<button id="goAll">Buscar en todas las colecciones</button>' : '');
+  } else {
+    b.hidden = false; $('empty').hidden = true;
+    let h = '';
+    for (let p = 0; p < (two ? 2 : 1); p++) {
+      const from = start + p * 9, num = st.page * (two ? 2 : 1) + p + 1;
+      h += `<div class="page" data-n="${num}">`;
+      for (let k = 0; k < 9; k++) h += pocket(view[from + k], from + k);
+      h += '</div>';
+    }
+    b.className = two ? 'two' : '';
+    b.innerHTML = h;
+    if (dir) { void b.offsetWidth; b.classList.add(dir); }
+    // precarga de la siguiente página
+    for (let k = start + per; k < Math.min(view.length, start + per * 2); k++) new Image().src = view[k].small;
+  }
+  const vt = viewsTotal(), pt = pagesTotal();
+  $('prev').disabled = $('prev2').disabled = st.page <= 0;
+  $('next').disabled = $('next2').disabled = st.page >= vt - 1;
+  $('prev2').style.display = $('next2').style.display = mobile() ? 'block' : 'none';
+  $('slider').max = vt - 1; $('slider').value = st.page; $('slider').disabled = vt < 2;
+  const a = st.page * (two ? 2 : 1) + 1, z = Math.min(pt, a + (two ? 1 : 0));
+  $('pInfo').textContent = view.length ? (a === z ? `Página ${a} de ${pt}` : `Páginas ${a}–${z} de ${pt}`) : '';
+  saveHash();
+}
+
+function renderHead() {
+  const n = view.length;
+  if (st.scope === 'all') {
+    $('hLogo').style.display = 'none';
+    $('hTitle').textContent = 'Todas las colecciones';
+    $('hSub').textContent = `${n.toLocaleString('es')} cartas${hasFilters() ? ' encontradas' : ''} · ${sets.length} colecciones`;
+  } else {
+    const s = setById.get(st.set);
+    $('hLogo').style.display = s.logo ? '' : 'none'; $('hLogo').src = s.logo;
+    $('hTitle').textContent = s.name;
+    $('hSub').textContent = `${s.series} · ${fmtDate(s.date)} · ` + (hasFilters() ? `${n} de ${s.list.length} cartas` : `${s.list.length} cartas`);
+  }
+  renderProgress();
+  $('clear').classList.toggle('show', !!hasFilters());
+}
+function renderProgress() {
+  const base = st.scope === 'all' ? cards : setById.get(st.set).list;
+  const have = base.reduce((k,c) => k + (owned[c.key] ? 1 : 0), 0);
+  $('pTxt').textContent = `Tengo ${have.toLocaleString('es')} de ${base.length.toLocaleString('es')}`;
+  $('pBar').style.width = (base.length ? have / base.length * 100 : 0) + '%';
+}
+
+function refresh(keepPage) {
+  if (!keepPage) st.page = 0;
+  compute(); renderHead(); renderBinder();
+  document.querySelectorAll('#scope button').forEach(b => b.classList.toggle('on', b.dataset.v === st.scope));
+}
+function go(d) { const p = st.page + d; if (p < 0 || p >= viewsTotal()) return; st.page = p; renderBinder(d > 0 ? 'next' : 'prev'); }
+function openSet(id) { st.set = id; st.scope = 'set'; document.body.classList.remove('menu'); renderSets(); refresh(); }
+function setScope(v) { st.scope = v; renderSets(); refresh(); }
+
+function toggleOwned(c) {
+  if (owned[c.key]) delete owned[c.key]; else owned[c.key] = 1;
+  saveOwned(); renderProgress(); renderSets();
+}
+
+/* ---------- Detalle de carta ---------- */
+let mi = -1;
+function openModal(i) {
+  const c = view[i]; if (!c) return;
+  mi = i;
+  $('mimg').src = c.small; $('mimg').alt = c.name;
+  const big = new Image(); big.onload = () => { if (mi === i) $('mimg').src = c.large; }; big.src = c.large;
+  $('mname').textContent = c.name;
+  $('msub').textContent = `${c.set.name} · ${c.n}/${c.set.printed}`;
+  const rows = [
+    ['Clase', SUPER_ES[D.supertypes[c.st]] || D.supertypes[c.st]],
+    ['Subtipo', c.sub.map(x => D.subtypes[x]).join(', ')],
+    ['Tipo', c.ty.map(x => TYPE_ES[D.types[x]] || D.types[x]).join(', ')],
+    ['PS', c.hp || ''],
+    ['Rareza', D.rarities[c.rar] || ''],
+    ['Ilustrador', D.artists[c.ar] || ''],
+    ['Pokédex', c.dex ? '#' + c.dex : ''],
+    ['Serie', c.set.series],
+    ['Lanzamiento', fmtDate(c.set.date)],
+  ].filter(r => r[1]);
+  $('mdl').innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('mown').textContent = owned[c.key] ? '✓ La tengo' : 'Marcar como que la tengo';
+  $('mown').classList.toggle('on', !!owned[c.key]);
+  $('mset').style.display = st.scope === 'all' ? '' : 'none';
+  $('mprev').disabled = i <= 0; $('mnext').disabled = i >= view.length - 1;
+  $('modal').classList.add('show');
+}
+function closeModal() {
+  $('modal').classList.remove('show');
+  if (mi >= 0) { const p = Math.floor(mi / perView()); if (p !== st.page) { st.page = p; } renderBinder(); }
+  mi = -1;
+}
+
+/* ---------- URL ---------- */
+function saveHash() {
+  const h = st.scope === 'all' ? `#todas/${st.page + 1}` : `#${st.set}/${st.page + 1}`;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+function readHash() {
+  const [a, p] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (a === 'todas') st.scope = 'all'; else if (setById.has(a)) st.set = a;
+  st.page = Math.max(0, (parseInt(p) || 1) - 1);
+}
+
+/* ---------- Eventos ---------- */
+$('setQ').oninput = renderSets;
+$('exportBtn').onclick = exportData;
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importData(f); };
+$('setList').onclick = e => { const b = e.target.closest('.set'); if (b) openSet(b.dataset.id); };
+$('allBtn').onclick = () => { document.body.classList.remove('menu'); setScope('all'); };
+$('menuBtn').onclick = e => { e.stopPropagation(); document.body.classList.toggle('menu'); };
+$('main').onclick = () => document.body.classList.remove('menu');
+$('scope').onclick = e => { const b = e.target.closest('button'); if (b) setScope(b.dataset.v); };
+let t; $('q').oninput = e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value; refresh(); }, 120); };
+$('types').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const i = +b.dataset.t;
+  st.types.has(i) ? st.types.delete(i) : st.types.add(i); b.classList.toggle('on'); refresh(); };
+$('fSuper').onchange = e => { st.sup = +e.target.value; refresh(); };
+$('fSub').onchange = e => { st.sub = +e.target.value; refresh(); };
+$('fRar').onchange = e => { st.rar = +e.target.value; refresh(); };
+$('fOwn').onchange = e => { st.own = e.target.value; refresh(); };
+$('fSort').onchange = e => { st.sort = e.target.value; refresh(); };
+$('clear').onclick = () => { st.q = ''; st.types.clear(); st.sup = st.sub = st.rar = -1; st.own = 'all';
+  $('q').value = ''; $('fSuper').value = $('fSub').value = $('fRar').value = '-1'; $('fOwn').value = 'all';
+  document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on')); refresh(); };
+$('prev').onclick = $('prev2').onclick = () => go(-1);
+$('next').onclick = $('next2').onclick = () => go(1);
+$('slider').oninput = e => { const p = +e.target.value, d = p > st.page ? 'next' : 'prev'; st.page = p; renderBinder(d); };
+$('dim').onchange = e => { document.body.classList.toggle('dim', e.target.checked); try { localStorage.setItem('binder-dim', e.target.checked ? 1 : ''); } catch {} };
+$('stage').onclick = e => {
+  if (e.target.id === 'goAll') return setScope('all');
+  const p = e.target.closest('.pocket'); if (!p || !p.dataset.i) return;
+  const c = view[+p.dataset.i];
+  if (e.target.closest('.own')) { toggleOwned(c); p.classList.toggle('have', !!owned[c.key]); }
+  else openModal(+p.dataset.i);
+};
+$('modal').onclick = e => { if (e.target.id === 'modal' || e.target.id === 'mclose') closeModal(); };
+$('mprev').onclick = () => openModal(mi - 1);
+$('mnext').onclick = () => openModal(mi + 1);
+$('mown').onclick = () => { toggleOwned(view[mi]); openModal(mi); };
+$('mset').onclick = () => { const c = view[mi]; $('modal').classList.remove('show'); mi = -1;
+  $('clear').onclick(); st.set = c.set.id; st.scope = 'set'; st.sort = 'set'; $('fSort').value = 'set';
+  renderSets(); compute(); st.page = Math.floor(c.pos / perView()); renderHead(); renderBinder();
+  document.querySelectorAll('#scope button').forEach(b => b.classList.toggle('on', b.dataset.v === st.scope)); };
+addEventListener('keydown', e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if ($('modal').classList.contains('show')) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowLeft' && mi > 0) openModal(mi - 1);
+    if (e.key === 'ArrowRight' && mi < view.length - 1) openModal(mi + 1);
+    return;
+  }
+  if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
+  if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+let sx = null;
+$('stage').addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+$('stage').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+let lastPer = perView();
+addEventListener('resize', () => { const p = perView(); if (p !== lastPer) { st.page = Math.floor(st.page * lastPer / p); lastPer = p; } renderBinder(); });
+
+/* ---------- Inicio ---------- */
+initFilters();
+readHash();
+try { if (localStorage.getItem('binder-dim')) { $('dim').checked = true; document.body.classList.add('dim'); } } catch {}
+$('allCnt').textContent = cards.length.toLocaleString('es') + ' cartas';
+renderSets();
+renderSaveInfo();
+refresh(true);
+})();
+</script>
+</body>
+</html>
