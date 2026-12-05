@@ -2,134 +2,205 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171a21">
 <title>Binder Pokémon TCG</title>
 <style>
+/* ===== Móvil primero: la base es el celular; el escritorio va al final ===== */
 :root{
   --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a; --text:#e8eaf0; --muted:#8d94a5;
-  --accent:#ffcb05; --accent-ink:#1a1500; --ok:#3ddc84; --side:300px;
-  --pw:max(230px, min(calc((100vw - var(--side) - 150px) / 2), calc((100vh - 285px) * .69)));
+  --accent:#ffcb05; --accent-ink:#1a1500; --ok:#3ddc84;
+  --pw:min(calc(100vw - 24px), calc((100dvh - 186px - env(safe-area-inset-bottom)) * .69));
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;overflow:hidden}
+html{overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;overflow:clip;position:fixed;inset:0;width:100%;height:100dvh;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#333a48;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
-
-/* ---------- Barra lateral ---------- */
-#side{width:var(--side);flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-#side header{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
-#side h1{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
-#side h1 i{width:18px;height:18px;border-radius:50%;background:linear-gradient(#e33 0 45%,#111 45% 55%,#fff 55%);border:2px solid #111;box-shadow:0 0 0 1px #555;flex:none}
-.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:44px;outline:none;font-size:16px}
 .field:focus{border-color:var(--accent)}
-#allBtn{margin-top:8px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between}
+.ibtn{flex:none;height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.ibtn:active{border-color:var(--accent);color:var(--accent)}
+.ibtn:disabled{opacity:.3}
+
+/* ---------- Colecciones (panel a pantalla completa en celular) ---------- */
+#side{position:fixed;inset:0;z-index:12;background:var(--panel);display:flex;flex-direction:column;min-height:0;transform:translateX(-102%);transition:transform .22s ease;visibility:hidden}
+body.menu #side{transform:none;visibility:visible}
+#side header{padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+#side h1{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+#side h1 i{width:18px;height:18px;border-radius:50%;background:linear-gradient(#e33 0 45%,#111 45% 55%,#fff 55%);border:2px solid #111;box-shadow:0 0 0 1px #555;flex:none}
+#sideClose{margin-left:auto}
+#allBtn{margin-top:8px;width:100%;height:44px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px;display:flex;justify-content:space-between;align-items:center}
 #allBtn.on{border-color:var(--accent);color:var(--accent)}
-#setList{overflow:auto;flex:1;padding:6px 8px 20px}
+#setList{overflow:auto;flex:1;padding:6px 8px 20px;-webkit-overflow-scrolling:touch}
 #setList details{margin-top:4px}
-#setList summary{cursor:pointer;padding:8px 6px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;justify-content:space-between;list-style:none}
+#setList summary{cursor:pointer;padding:10px 6px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;justify-content:space-between;list-style:none}
 #setList summary::-webkit-details-marker{display:none}
-#setList summary:hover{color:var(--text)}
-.set{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px}
-.set:hover{background:var(--panel2)}
+.set{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 8px;min-height:52px}
+.set:active{background:var(--panel2)}
 .set.on{background:#2a2710;box-shadow:inset 3px 0 var(--accent)}
-.set img{width:24px;height:24px;object-fit:contain}
-.set b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.set small{color:var(--muted);font-size:11px}
-.set .cnt{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.set img{width:28px;height:28px;object-fit:contain}
+.set b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set small{color:var(--muted);font-size:12px}
+.set .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .set .cnt.some{color:var(--ok)}
-#sideFoot{border-top:1px solid var(--line);padding:10px 12px}
+#sideFoot{border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 #sideFoot small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
 #sideFoot div{display:flex;gap:8px}
-#sideFoot button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
-#sideFoot button:hover{border-color:var(--accent);color:var(--accent)}
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222733;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:30;box-shadow:0 8px 30px #000a;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}
+#sideFoot .ibtn{flex:1}
 
-/* ---------- Principal ---------- */
+/* ---------- Pantalla principal ---------- */
 #main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-#bar{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center;flex-wrap:wrap}
-#menuBtn{display:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
-#q{flex:1;min-width:180px}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
-.seg button{background:var(--panel2);border:0;padding:8px 11px;color:var(--muted)}
-.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
-#filters{display:flex;gap:8px;padding:8px 14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-#filters select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:190px}
-#types{display:flex;gap:4px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 9px 4px 6px;font-size:12px;display:flex;align-items:center;gap:5px;color:var(--muted)}
-.chip i{width:11px;height:11px;border-radius:50%;background:var(--c)}
-.chip.on{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--panel2))}
-#clear{background:none;border:0;color:var(--accent);padding:6px;display:none}
-#clear.show{display:block}
+#bar{display:flex;gap:8px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+#q{flex:1;min-width:0}
+#fCount{background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
+#fCount:empty{display:none}
 
-#head{display:flex;align-items:center;gap:14px;padding:10px 18px 0;min-height:58px}
-#head img{height:44px;max-width:150px;object-fit:contain}
-#head h2{margin:0;font-size:18px;line-height:1.2}
-#head p{margin:2px 0 0;color:var(--muted);font-size:12px}
-#prog{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);min-width:150px}
-#prog .track{height:6px;background:var(--panel2);border-radius:3px;margin-top:5px;overflow:hidden}
+#head{display:flex;align-items:center;gap:10px;padding:6px 12px 2px;min-height:46px}
+#hLogo{height:30px;max-width:70px;object-fit:contain;flex:none}
+#hInfo{min-width:0;flex:1;background:none;border:0;padding:0;text-align:left}
+#hInfo h2{margin:0;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hInfo h2::after{content:" ▾";color:var(--muted);font-size:12px}
+#hInfo p{margin:1px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{flex:none;text-align:right;font-size:11px;color:var(--muted);min-width:96px;background:none;border:0;padding:4px 0}
+#prog em{display:inline-block;font-style:normal;font-size:11px;margin-top:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--text);background:var(--panel2)}
+#prog em::after{content:"✓ Marcar cartas"}
+body.mark #prog em{background:var(--ok);border-color:var(--ok);color:#042;font-weight:700}
+body.mark #prog em::after{content:"Listo"}
+body.mark #binder{outline:2px solid var(--ok);outline-offset:2px}
+#prog .track{display:block;height:5px;background:var(--panel2);border-radius:3px;margin-top:4px;overflow:hidden}
 #prog .track i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;overflow:auto}
-.nav{flex:none;width:44px;height:84px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px}
-.nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px;touch-action:pan-y}
+#stage>.nav{display:none}
+.nav{flex:none;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px}
 .nav:disabled{opacity:.25;cursor:default}
 
 /* ---------- El binder ---------- */
-#binder{display:flex;background:linear-gradient(145deg,#2b2f3a,#16181e);padding:12px;border-radius:16px;box-shadow:0 18px 50px #000a,inset 0 1px #ffffff14;position:relative;flex:none}
-#binder.next{animation:fn .22s ease-out}#binder.prev{animation:fp .22s ease-out}
+#binder{display:flex;background:linear-gradient(145deg,#2b2f3a,#16181e);padding:6px;border-radius:12px;box-shadow:0 10px 30px #000a,inset 0 1px #ffffff14;position:relative;flex:none}
+#binder.next{animation:fn .2s ease-out}#binder.prev{animation:fp .2s ease-out}
 @keyframes fn{from{opacity:.3;transform:translateX(26px)}}
 @keyframes fp{from{opacity:.3;transform:translateX(-26px)}}
-.page{width:var(--pw);display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:4%;background:#0b0c10;border-radius:8px;position:relative;align-content:start}
-.page::after{content:attr(data-n);position:absolute;bottom:.4%;left:0;right:0;text-align:center;font-size:10px;color:#4b5263}
+.page{width:var(--pw);display:grid;grid-template-columns:repeat(3,1fr);gap:2.5%;padding:3%;background:#0b0c10;border-radius:8px;position:relative;align-content:start}
 .page+.page{margin-left:34px}
-#binder.two::before{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:26px;transform:translateX(-50%);
-  background:radial-gradient(circle at 50% 50%,#cfd4de 0 5px,#5b6170 6px 7px,transparent 8px) center 16%/26px 33% repeat-y, linear-gradient(90deg,#0c0d11,#23262f 50%,#0c0d11)}
 .pocket{aspect-ratio:63/88;position:relative;border-radius:5.5%;background:linear-gradient(160deg,#1a1d25,#111319);box-shadow:inset 0 0 0 1px #ffffff12;overflow:hidden}
 .pocket.empty{background:repeating-linear-gradient(135deg,#12141a 0 8px,#101217 8px 16px)}
 .pocket .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%;font-size:11px;color:var(--muted);gap:2px}
 .pocket .ph b{color:var(--text);font-weight:600}
-.pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.5%;cursor:zoom-in;transition:transform .15s,filter .2s}
-.pocket:hover img{transform:scale(1.03)}
+.pocket img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.5%;cursor:pointer;transition:filter .2s}
 .pocket::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff1c 0,transparent 28%,transparent 72%,#ffffff0d);border-radius:inherit}
 body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
-.own{position:absolute;top:4%;right:5%;width:24px;height:24px;border-radius:50%;border:2px solid #fff9;background:#000a;color:transparent;font-size:14px;line-height:1;padding:0;z-index:2;opacity:0;transition:opacity .15s}
-.pocket:hover .own,.own:focus-visible{opacity:1}
-.pocket.have .own{opacity:1;background:var(--ok);border-color:var(--ok);color:#042}
-.tag{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:10px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;color:#cfd3dd;text-align:center}
-#empty{text-align:center;color:var(--muted);max-width:360px}
-#empty button{margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;font-weight:600}
+/* botón "la tengo": siempre visible al tacto, zona de toque amplia */
+.own{position:absolute;top:0;right:0;width:40px;height:40px;background:none;border:0;padding:0;z-index:2;display:none;pointer-events:none}
+.pocket.have .own,body.mark .own{display:block}
+.own::before{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fffc;background:#0009;color:transparent;font-size:13px;line-height:18px;text-align:center}
+.pocket.have .own::before{background:var(--ok);border-color:var(--ok);color:#042;font-weight:700}
+.tag{position:absolute;left:0;right:0;bottom:0;background:#000c;font-size:9px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;color:#cfd3dd;text-align:center}
+#empty{text-align:center;color:var(--muted);max-width:320px;padding:0 16px}
+#empty button{margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;height:44px;padding:0 16px;font-weight:600}
 
-#pager{display:flex;align-items:center;gap:12px;padding:8px 18px 12px;justify-content:center;color:var(--muted);font-size:13px}
-#pager input[type=range]{width:min(380px,40vw);accent-color:var(--accent)}
-#pager label{display:flex;gap:6px;align-items:center;cursor:pointer}
-#pager span{min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
+/* ---------- Barra inferior: pasar página con el pulgar ---------- */
+#pager{display:flex;align-items:center;gap:10px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+#pager .nav{width:60px;height:48px;font-size:24px;background:var(--panel2)}
+#pager .nav:active:not(:disabled){border-color:var(--accent);color:var(--accent)}
+#pMid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+#slider{width:100%;accent-color:var(--accent);height:22px;margin:0}
+#pInfo{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 
-/* ---------- Detalle ---------- */
-#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:16px;gap:10px}
-#modal.show{display:flex}
-#mbox{display:flex;gap:26px;align-items:center;max-width:980px;max-height:100%}
-#mimg{height:min(84vh,680px);aspect-ratio:63/88;border-radius:4.5%;box-shadow:0 20px 60px #000;background:var(--panel2);object-fit:cover}
-#minfo{width:290px;flex:none}
-#minfo h3{margin:0 0 4px;font-size:24px}
-#minfo .sub{color:var(--muted);margin-bottom:14px}
-#minfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 18px}
+/* ---------- Filtros: hoja inferior ---------- */
+#scrim{position:fixed;inset:0;background:#000a;z-index:10;display:none}
+body.sheet #scrim{display:block}
+#filters{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--panel);border-radius:18px 18px 0 0;border-top:1px solid var(--line);
+  padding:6px 14px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  transform:translateY(105%);transition:transform .22s ease;visibility:hidden}
+body.sheet #filters{transform:none;visibility:visible}
+#filters>*{grid-column:1/-1}
+#filters>select{grid-column:auto;min-width:0}
+#filters>#fSort{grid-column:1/-1}
+#sheetHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;background:var(--panel);padding:8px 0 6px;z-index:1}
+#sheetHead b{font-size:17px}
+#sheetHead button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;height:40px;padding:0 18px;font-weight:600}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:4px 0 -4px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;background:var(--panel2);border:0;height:44px;padding:0 12px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+#filters select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 8px;font-size:16px}
+#types{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;height:36px;padding:0 12px 0 9px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip.on{color:#fff;border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--panel2))}
+.dimL{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.dimL input{width:20px;height:20px;accent-color:var(--accent)}
+#clear{background:none;border:1px solid var(--line);border-radius:10px;height:44px;color:var(--accent);display:none}
+#clear.show{display:block}
+
+/* ---------- Detalle de carta ---------- */
+#modal{position:fixed;inset:0;background:#0b0c10f5;display:none;z-index:20}
+#modal.show{display:block}
+#modal>.nav{display:none}
+#mbox{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:56px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#mimg{width:min(84vw,calc(58dvh * .716));aspect-ratio:63/88;border-radius:4.5%;box-shadow:0 14px 40px #000;background:var(--panel2);object-fit:cover;flex:none}
+#minfo{width:100%;max-width:420px}
+#minfo h3{margin:0 0 2px;font-size:22px}
+#minfo .sub{color:var(--muted);margin-bottom:12px}
+#minfo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0}
 #minfo dt{color:var(--muted)}#minfo dd{margin:0}
-#minfo button{display:block;width:100%;border-radius:8px;padding:10px;border:1px solid var(--line);background:var(--panel2);margin-top:8px}
+#minfo button{display:block;width:100%;border-radius:10px;height:48px;border:1px solid var(--line);background:var(--panel2);margin-top:8px;font-size:15px}
 #mown.on{background:var(--ok);border-color:var(--ok);color:#042;font-weight:600}
-#mclose{position:absolute;top:14px;right:18px;background:none;border:0;font-size:30px;color:#fff}
+#mclose{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:#000a;border:1px solid var(--line);font-size:24px;color:#fff;z-index:2;line-height:1}
+#mstep{position:absolute;top:8px;left:8px;display:flex;gap:8px;z-index:2}
+#mstep .nav{width:52px;height:44px;background:#000a}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222733;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:30;box-shadow:0 8px 30px #000a;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
 
-@media (max-width:1000px){
-  :root{--pw:max(220px, min(calc(100vw - 30px), calc((100vh - 300px) * .69)))}
-  #side{position:fixed;inset:0 auto 0 0;z-index:10;transform:translateX(-100%);transition:transform .2s;width:min(320px,88vw)}
-  body.menu #side{transform:none;box-shadow:0 0 0 100vw #000a}
-  #menuBtn{display:block}
-  .nav{display:none}
-  #head img{height:32px}#prog{min-width:90px}
-  #mbox{flex-direction:column;overflow:auto;gap:14px}#mimg{height:auto;width:min(78vw,340px)}#minfo{width:min(86vw,340px)}
-  #pager span{min-width:0}
+/* ===== Escritorio ===== */
+@media (min-width:1000px){
+  :root{--side:300px;--pw:max(230px, min(calc((100vw - var(--side) - 150px) / 2), calc((100dvh - 290px) * .69)))}
+  #side{position:static;transform:none;visibility:visible;width:var(--side);flex:none;border-right:1px solid var(--line)}
+  #sideClose,#menuBtn,#filterBtn,#sheetHead,#scrim,.lbl,#pager .nav,#mstep{display:none!important}
+  .field,.ibtn,#allBtn{height:38px;font-size:14px}
+  .set{padding:6px 8px;min-height:0;grid-template-columns:26px 1fr auto;gap:8px}
+  .set:hover{background:var(--panel2)}
+  .set img{width:24px;height:24px}.set b{font-size:14px}.set small{font-size:11px}
+  #bar{padding:10px 14px}
+  #filters{position:static;transform:none;visibility:visible;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;max-height:none;overflow:visible}
+  #filters select{height:34px;font-size:14px;max-width:180px}
+  .seg button{height:34px}.seg{flex:none}
+  .chip{height:28px;padding:0 9px 0 6px;font-size:12px}.chip i{width:11px;height:11px}
+  .dimL{min-height:0;color:var(--muted)}.dimL input{width:auto;height:auto}
+  #clear{border:0;height:auto;padding:6px}
+  #head{padding:10px 18px 0;gap:14px;min-height:58px}
+  #hLogo{height:44px;max-width:150px}
+  #hInfo{cursor:default}#hInfo h2{font-size:18px}#hInfo h2::after{content:none}#hInfo p{font-size:12px}
+  #prog{font-size:12px;min-width:150px}
+  #stage{gap:10px;padding:10px}
+  #stage>.nav{display:block;width:44px;height:84px}
+  .nav:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  #binder{padding:12px;border-radius:16px;box-shadow:0 18px 50px #000a,inset 0 1px #ffffff14}
+  #binder.two::before{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:26px;transform:translateX(-50%);
+    background:radial-gradient(circle at 50% 50%,#cfd4de 0 5px,#5b6170 6px 7px,transparent 8px) center 16%/26px 33% repeat-y, linear-gradient(90deg,#0c0d11,#23262f 50%,#0c0d11)}
+  .page{gap:3%;padding:4%}
+  .pocket img{cursor:zoom-in;transition:transform .15s,filter .2s}
+  .pocket:hover img{transform:scale(1.03)}
+  .own{display:block;pointer-events:auto;opacity:0;transition:opacity .15s}
+  .pocket:hover .own,.pocket.have .own,body.mark .own,.own:focus-visible{opacity:1}
+  .tag{font-size:10px}
+  #pager{justify-content:center;background:none;border:0;padding:6px 18px 12px}
+  #pMid{flex:none;flex-direction:row;gap:14px}
+  #slider{width:min(380px,40vw)}#pInfo{font-size:13px;min-width:150px}
+  #modal{background:#000d;padding:16px}
+  #modal.show{display:flex;align-items:center;justify-content:center;gap:10px}
+  #modal>.nav{display:block;width:44px;height:84px}
+  #mbox{height:auto;max-height:100%;flex-direction:row;gap:26px;padding:0;max-width:980px}
+  #mimg{width:auto;height:min(84vh,680px)}
+  #minfo{width:290px;flex:none}
+  #minfo h3{font-size:24px}#minfo dl{margin:0 0 18px}
+  #minfo{display:flex;flex-direction:column}#minfo dl{order:0}#mown,#mset{order:1}
+  #minfo button{height:42px;font-size:14px}
+  #mclose{top:14px;right:18px;background:none;border:0;font-size:30px}
+  #toast{bottom:26px}
 }
 </style>
 </head>
@@ -137,30 +208,35 @@ body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
 
 <aside id="side">
   <header>
-    <h1><i></i>Binder Pokémon TCG</h1>
+    <h1><i></i>Binder Pokémon TCG<button id="sideClose" class="ibtn" aria-label="Cerrar">✕</button></h1>
     <input id="setQ" class="field" type="search" placeholder="Buscar colección…" autocomplete="off">
     <button id="allBtn"><span>Todas las colecciones</span><span id="allCnt"></span></button>
   </header>
   <nav id="setList"></nav>
   <footer id="sideFoot">
     <small id="saveInfo"></small>
-    <div><button id="exportBtn" title="Descarga un archivo con las cartas que tienes marcadas">⬇ Exportar</button>
-    <button id="importBtn" title="Carga un archivo exportado antes">⬆ Importar</button></div>
+    <div><button id="exportBtn" class="ibtn" title="Descarga un archivo con las cartas que tienes marcadas">⬇ Exportar</button>
+    <button id="importBtn" class="ibtn" title="Carga un archivo exportado antes">⬆ Importar</button></div>
     <input id="importFile" type="file" accept=".json,application/json" hidden>
   </footer>
 </aside>
 
 <main id="main">
   <div id="bar">
-    <button id="menuBtn" aria-label="Colecciones">☰</button>
-    <input id="q" class="field" type="search" placeholder="Buscar carta por nombre, número o ilustrador…  ( / )" autocomplete="off">
+    <button id="menuBtn" class="ibtn" aria-label="Colecciones">☰</button>
+    <input id="q" class="field" type="search" placeholder="Buscar carta…" autocomplete="off" enterkeyhint="search">
+    <button id="filterBtn" class="ibtn">Filtros<b id="fCount"></b></button>
+  </div>
+  <div id="filters">
+    <div id="sheetHead"><b>Filtros</b><button id="sheetClose">Listo</button></div>
+    <div class="lbl">Buscar en</div>
     <div class="seg" id="scope">
       <button data-v="set">Esta colección</button>
       <button data-v="all">Todas</button>
     </div>
-  </div>
-  <div id="filters">
+    <div class="lbl">Tipo</div>
     <div id="types"></div>
+    <div class="lbl">Carta</div>
     <select id="fSuper" title="Clase de carta"></select>
     <select id="fSub" title="Subtipo"></select>
     <select id="fRar" title="Rareza"></select>
@@ -170,12 +246,13 @@ body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
     <select id="fSort" title="Orden">
       <option value="set">Orden de colección</option><option value="name">Nombre A–Z</option><option value="hp">PS (mayor primero)</option><option value="dex">N.º de Pokédex</option>
     </select>
+    <label class="dimL" title="Oscurece las cartas que aún no tienes"><input type="checkbox" id="dim"> Resaltar las que tengo</label>
     <button id="clear">Limpiar filtros ✕</button>
   </div>
   <div id="head">
     <img id="hLogo" alt="">
-    <div><h2 id="hTitle"></h2><p id="hSub"></p></div>
-    <div id="prog"><span id="pTxt"></span><div class="track"><i id="pBar"></i></div></div>
+    <button id="hInfo"><h2 id="hTitle"></h2><p id="hSub"></p></button>
+    <button id="prog" title="Marcar las cartas que tienes"><span id="pTxt"></span><span class="track"><i id="pBar"></i></span><em></em></button>
   </div>
   <div id="stage">
     <button class="nav" id="prev" aria-label="Página anterior">‹</button>
@@ -184,24 +261,24 @@ body.dim .pocket:not(.have) img{filter:grayscale(1) brightness(.45)}
     <button class="nav" id="next" aria-label="Página siguiente">›</button>
   </div>
   <div id="pager">
-    <button class="nav" id="prev2" style="width:38px;height:32px;font-size:16px;display:none">‹</button>
-    <input id="slider" type="range" min="0" max="0" value="0" aria-label="Página">
-    <span id="pInfo"></span>
-    <button class="nav" id="next2" style="width:38px;height:32px;font-size:16px;display:none">›</button>
-    <label title="Oscurece las cartas que aún no tienes"><input type="checkbox" id="dim"> Resaltar las que tengo</label>
+    <button class="nav" id="prev2" aria-label="Página anterior">‹</button>
+    <div id="pMid"><input id="slider" type="range" min="0" max="0" value="0" aria-label="Página"><span id="pInfo"></span></div>
+    <button class="nav" id="next2" aria-label="Página siguiente">›</button>
   </div>
 </main>
+<div id="scrim"></div>
 
 <div id="modal">
   <button id="mclose" aria-label="Cerrar">×</button>
+  <div id="mstep"><button class="nav" id="mprev2" aria-label="Carta anterior">‹</button><button class="nav" id="mnext2" aria-label="Carta siguiente">›</button></div>
   <button class="nav" id="mprev">‹</button>
   <div id="mbox">
     <img id="mimg" alt="">
     <div id="minfo">
       <h3 id="mname"></h3><div class="sub" id="msub"></div>
-      <dl id="mdl"></dl>
       <button id="mown"></button>
       <button id="mset">Ver su colección en el binder</button>
+      <dl id="mdl"></dl>
     </div>
   </div>
   <button class="nav" id="mnext">›</button>
@@ -282,7 +359,7 @@ const ownedIn = s => s.list.reduce((n,c) => n + (owned[c.key] ? 1 : 0), 0);
 /* ---------- Estado ---------- */
 const st = { set: sets[0].id, scope:'set', q:'', types:new Set(), sup:-1, sub:-1, rar:-1, own:'all', sort:'set', page:0 };
 let view = [];
-const mobile = () => matchMedia('(max-width:1000px)').matches;
+const mobile = () => matchMedia('(max-width:999px)').matches;
 const perView = () => mobile() ? 9 : 18;
 
 /* ---------- Barra lateral ---------- */
@@ -361,7 +438,7 @@ function pocket(c, i) {
   return `<div class="pocket${owned[c.key] ? ' have' : ''}" data-i="${i}">
     <span class="ph"><b>${esc(c.name)}</b>#${esc(c.n)}</span>
     <img loading="lazy" src="${esc(c.small)}" alt="${esc(c.name)}" onerror="this.remove()">
-    <button class="own" title="Marcar como que la tengo" aria-label="La tengo">✓</button>${tag}</div>`;
+    <button class="own" title="Marcar como que la tengo" aria-label="La tengo"></button>${tag}</div>`;
 }
 
 function renderBinder(dir) {
@@ -390,7 +467,6 @@ function renderBinder(dir) {
   const vt = viewsTotal(), pt = pagesTotal();
   $('prev').disabled = $('prev2').disabled = st.page <= 0;
   $('next').disabled = $('next2').disabled = st.page >= vt - 1;
-  $('prev2').style.display = $('next2').style.display = mobile() ? 'block' : 'none';
   $('slider').max = vt - 1; $('slider').value = st.page; $('slider').disabled = vt < 2;
   const a = st.page * (two ? 2 : 1) + 1, z = Math.min(pt, a + (two ? 1 : 0));
   $('pInfo').textContent = view.length ? (a === z ? `Página ${a} de ${pt}` : `Páginas ${a}–${z} de ${pt}`) : '';
@@ -411,6 +487,8 @@ function renderHead() {
   }
   renderProgress();
   $('clear').classList.toggle('show', !!hasFilters());
+  const nf = st.types.size + (st.sup >= 0) + (st.sub >= 0) + (st.rar >= 0) + (st.own !== 'all') + (st.scope === 'all');
+  $('fCount').textContent = nf || '';
 }
 function renderProgress() {
   const base = st.scope === 'all' ? cards : setById.get(st.set).list;
@@ -457,7 +535,8 @@ function openModal(i) {
   $('mown').textContent = owned[c.key] ? '✓ La tengo' : 'Marcar como que la tengo';
   $('mown').classList.toggle('on', !!owned[c.key]);
   $('mset').style.display = st.scope === 'all' ? '' : 'none';
-  $('mprev').disabled = i <= 0; $('mnext').disabled = i >= view.length - 1;
+  $('mprev').disabled = $('mprev2').disabled = i <= 0; $('mnext').disabled = $('mnext2').disabled = i >= view.length - 1;
+  $('mbox').scrollTop = 0;
   $('modal').classList.add('show');
 }
 function closeModal() {
@@ -484,10 +563,16 @@ $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importData(f); };
 $('setList').onclick = e => { const b = e.target.closest('.set'); if (b) openSet(b.dataset.id); };
 $('allBtn').onclick = () => { document.body.classList.remove('menu'); setScope('all'); };
-$('menuBtn').onclick = e => { e.stopPropagation(); document.body.classList.toggle('menu'); };
-$('main').onclick = () => document.body.classList.remove('menu');
+const closePanels = () => document.body.classList.remove('menu', 'sheet');
+$('menuBtn').onclick = () => document.body.classList.add('menu');
+$('hInfo').onclick = () => { if (mobile()) document.body.classList.add('menu'); };
+$('sideClose').onclick = closePanels;
+$('prog').onclick = () => { if (document.body.classList.toggle('mark')) toast('Toca las cartas para marcar las que tienes'); };
+$('filterBtn').onclick = () => document.body.classList.add('sheet');
+$('sheetClose').onclick = $('scrim').onclick = closePanels;
 $('scope').onclick = e => { const b = e.target.closest('button'); if (b) setScope(b.dataset.v); };
-let t; $('q').oninput = e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value; refresh(); }, 120); };
+let t; $('q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('q').oninput = e => { clearTimeout(t); t = setTimeout(() => { st.q = e.target.value; refresh(); }, 120); };
 $('types').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const i = +b.dataset.t;
   st.types.has(i) ? st.types.delete(i) : st.types.add(i); b.classList.toggle('on'); refresh(); };
 $('fSuper').onchange = e => { st.sup = +e.target.value; refresh(); };
@@ -506,12 +591,16 @@ $('stage').onclick = e => {
   if (e.target.id === 'goAll') return setScope('all');
   const p = e.target.closest('.pocket'); if (!p || !p.dataset.i) return;
   const c = view[+p.dataset.i];
-  if (e.target.closest('.own')) { toggleOwned(c); p.classList.toggle('have', !!owned[c.key]); }
+  if (document.body.classList.contains('mark') || e.target.closest('.own')) { toggleOwned(c); p.classList.toggle('have', !!owned[c.key]); }
   else openModal(+p.dataset.i);
 };
 $('modal').onclick = e => { if (e.target.id === 'modal' || e.target.id === 'mclose') closeModal(); };
-$('mprev').onclick = () => openModal(mi - 1);
-$('mnext').onclick = () => openModal(mi + 1);
+let mx = null, my = 0;
+$('modal').addEventListener('touchstart', e => { mx = e.touches[0].clientX; my = e.touches[0].clientY; }, {passive:true});
+$('modal').addEventListener('touchend', e => { if (mx === null) return; const dx = e.changedTouches[0].clientX - mx, dy = e.changedTouches[0].clientY - my; mx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { const n = mi + (dx < 0 ? 1 : -1); if (n >= 0 && n < view.length) openModal(n); } });
+$('mprev').onclick = $('mprev2').onclick = () => openModal(mi - 1);
+$('mnext').onclick = $('mnext2').onclick = () => openModal(mi + 1);
 $('mown').onclick = () => { toggleOwned(view[mi]); openModal(mi); };
 $('mset').onclick = () => { const c = view[mi]; $('modal').classList.remove('show'); mi = -1;
   $('clear').onclick(); st.set = c.set.id; st.scope = 'set'; st.sort = 'set'; $('fSort').value = 'set';
@@ -525,6 +614,7 @@ addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' && mi < view.length - 1) openModal(mi + 1);
     return;
   }
+  if (e.key === 'Escape') closePanels();
   if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
   if (typing) { if (e.key === 'Escape') e.target.blur(); return; }
   if (e.key === 'ArrowLeft') go(-1);
