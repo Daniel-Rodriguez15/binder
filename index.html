@@ -142,7 +142,31 @@ body.sheet #filters{transform:none;visibility:visible}
 #modal.show{display:block}
 #modal>.nav{display:none}
 #mbox{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:56px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
-#mimg{width:min(84vw,calc(58dvh * .716));aspect-ratio:63/88;border-radius:4.5%;box-shadow:0 14px 40px #000;background:var(--panel2);object-fit:cover;flex:none}
+#mimg{display:block;width:min(84vw,calc(58dvh * .716));aspect-ratio:63/88;border-radius:inherit;background:var(--panel2);object-fit:cover;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* Carta en 3D: se inclina con el dedo o el ratón y refleja la luz */
+#card3d{flex:none;perspective:900px;touch-action:none;cursor:grab;padding:10px}
+#card3d:active{cursor:grabbing}
+#cardIn{position:relative;border-radius:4.6%/3.3%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform;
+  box-shadow:calc(var(--sx,0) * 1px) calc(16px + var(--sy,0) * 1px) 40px #000c;isolation:isolate;overflow:hidden}
+#cardIn .shine,#cardIn .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+#cardIn .glare{background:radial-gradient(farthest-corner circle at var(--mx,50%) var(--my,50%),#ffffffd9 0%,#ffffff59 18%,#00000073 95%);mix-blend-mode:overlay;opacity:.5}
+#cardIn .shine{opacity:0}
+#cardIn[data-holo] .shine{opacity:var(--so,.55);mix-blend-mode:color-dodge;
+  background-image:repeating-linear-gradient(115deg,#ff4d6d 0%,#ffb84d 7%,#f6ff4d 14%,#4dff88 21%,#4dd2ff 28%,#7a5cff 35%,#ff4dd8 42%,#ff4d6d 49%);
+  background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);filter:brightness(.62) contrast(1.7) saturate(1.25)}
+#cardIn[data-holo] .shine::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay;opacity:.7;
+  background-image:radial-gradient(circle,#fff 0 .8px,transparent 1.6px),radial-gradient(circle,#fff 0 .6px,transparent 1.4px);
+  background-size:19px 23px,13px 17px;background-position:calc(var(--mx,50%) * .6) calc(var(--my,50%) * .6),calc(var(--mx,50%) * -.4) calc(var(--my,50%) * -.4)}
+#cardIn[data-holo=holo] .shine{clip-path:inset(10.5% 7.5% 46% 7.5% round 1.5%)}
+#cardIn[data-holo=full] .shine{--so:.5}
+#cardIn[data-holo=rainbow] .shine{--so:.7;filter:brightness(.7) contrast(1.5) saturate(1.6)}
+#holoTag{display:none;margin:0 0 10px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;width:fit-content;color:#111;background:linear-gradient(90deg,#ff8fa3,#ffd28f,#f3ff8f,#8fffb5,#8fe0ff,#b39dff,#ff8fe6)}
+#holoTag.on{display:block}
+/* brillo que recorre las holográficas en las páginas */
+.pocket.hl::after{background:linear-gradient(115deg,transparent 32%,#ffffff66 44%,#aef3ff55 49%,#ffc4f255 54%,#fff5b055 58%,transparent 70%);background-size:260% 100%;background-repeat:no-repeat;mix-blend-mode:screen;animation:sweep 3.4s linear infinite}
+.pocket.hl:nth-child(3n+2)::after{animation-delay:.25s}.pocket.hl:nth-child(3n)::after{animation-delay:.5s}
+@keyframes sweep{0%{background-position:130% 0}55%,100%{background-position:-70% 0}}
+@media (prefers-reduced-motion:reduce){.pocket.hl::after{animation:none;background-position:30% 0}}
 #minfo{width:100%;max-width:420px}
 #minfo h3{margin:0 0 2px;font-size:22px}
 #minfo .sub{color:var(--muted);margin-bottom:12px}
@@ -237,7 +261,8 @@ body.act #act{display:flex}
   #modal.show{display:flex;align-items:center;justify-content:center;gap:10px}
   #modal>.nav{display:block;width:44px;height:84px}
   #mbox{height:auto;max-height:100%;flex-direction:row;gap:26px;padding:0;max-width:980px}
-  #mimg{width:auto;height:min(84vh,680px)}
+  #mimg{width:auto;height:min(80vh,660px)}
+  #card3d{perspective:1200px;padding:20px}
   #minfo{width:290px;flex:none}
   #minfo h3{font-size:24px}#minfo dl{margin:0 0 18px}
   #minfo{display:flex;flex-direction:column}#minfo dl{order:0}#mown,#mset{order:1}
@@ -320,9 +345,9 @@ body.act #act{display:flex}
   <div id="mstep"><button class="nav" id="mprev2" aria-label="Carta anterior">‹</button><button class="nav" id="mnext2" aria-label="Carta siguiente">›</button></div>
   <button class="nav" id="mprev">‹</button>
   <div id="mbox">
-    <img id="mimg" alt="">
+    <div id="card3d"><div id="cardIn"><img id="mimg" alt="" draggable="false"><div class="shine"></div><div class="glare"></div></div></div>
     <div id="minfo">
-      <h3 id="mname"></h3><div class="sub" id="msub"></div>
+      <h3 id="mname"></h3><div class="sub" id="msub"></div><div id="holoTag"></div>
       <button id="madd">＋ Agregar a mi binder</button>
       <button id="mown"></button>
       <button id="mset">Ver su colección en el binder</button>
@@ -509,6 +534,20 @@ function compute() {
   view = list;
 }
 
+/* ---------- ¿Qué cartas brillan? ---------- */
+const FOIL_SUB = new Set(['ex','EX','GX','V','VMAX','VSTAR','V-UNION','MEGA','BREAK','Prime','LEGEND','Star','Level-Up','LEVEL-UP','Radiant','TAG TEAM','Prism Star','Eternamax','Tera','ACE SPEC']);
+function holoKind(c) {
+  if (c.hk !== undefined) return c.hk;
+  const r = D.rarities[c.rar] || '';
+  let k = '';
+  if (/Rainbow|Hyper|Secret/.test(r)) k = 'rainbow';
+  else if (/EX|GX|ex|LV\.X|\bV\b|VMAX|VSTAR|Ultra|Illustration|Shiny|Double|Prime|LEGEND|BREAK|Gallery|Black White|Pikachu|Futuristic|MEGA|Star|Shining|Amazing|Radiant/.test(r)) k = 'full';
+  else if (c.sub.some(x => FOIL_SUB.has(D.subtypes[x]))) k = 'full';
+  else if (/Holo|Classic|ACE|Prism/.test(r)) k = 'holo';
+  return c.hk = k;
+}
+const HOLO_ES = { holo:'✦ Holográfica', full:'✦ Foil completo', rainbow:'✦ Secreta / arcoíris' };
+
 /* ---------- Páginas 3x3 ---------- */
 const totalSlots = () => isMine() ? mine.pages * 9 : view.length;
 const viewsTotal = () => Math.max(1, Math.ceil(totalSlots() / perView()));
@@ -519,7 +558,7 @@ let inBinder = new Set();
 function catPocket(c, i) {
   if (!c) return '<div class="pocket empty"></div>';
   const tag = st.scope === 'all' ? `<span class="tag">${esc(c.set.name)} · ${esc(c.n)}</span>` : '';
-  return `<div class="pocket${owned[c.key] ? ' have' : ''}${inBinder.has(c.key) ? ' inb' : ''}" data-i="${i}">
+  return `<div class="pocket${owned[c.key] ? ' have' : ''}${inBinder.has(c.key) ? ' inb' : ''}${holoKind(c) ? ' hl' : ''}" data-i="${i}">
     <span class="ph"><b>${esc(c.name)}</b>#${esc(c.n)}</span>
     <img loading="lazy" src="${esc(c.small)}" alt="${esc(c.name)}" onerror="this.remove()">
     <button class="own" title="Marcar como que la tengo" aria-label="La tengo"></button>${tag}</div>`;
@@ -527,7 +566,7 @@ function catPocket(c, i) {
 function minePocket(i) {
   const c = cardByKey.get(mine.slots[i]);
   if (!c) return `<button class="pocket add${pick === i ? ' sel' : ''}" data-slot="${i}" aria-label="Agregar carta en ${where(i)}"><span>+</span></button>`;
-  return `<div class="pocket mine${moving === i ? ' sel' : ''}" data-slot="${i}" draggable="true">
+  return `<div class="pocket mine${moving === i ? ' sel' : ''}${holoKind(c) ? ' hl' : ''}" data-slot="${i}" draggable="true">
     <span class="ph"><b>${esc(c.name)}</b>#${esc(c.n)}</span>
     <img src="${esc(c.small)}" alt="${esc(c.name)}" draggable="false" onerror="this.remove()"></div>`;
 }
@@ -722,6 +761,10 @@ function openModal(list, i) {
   mlist = list; mi = i;
   $('mimg').src = c.small; $('mimg').alt = c.name;
   const big = new Image(); big.onload = () => { if (mlist[mi] === c) $('mimg').src = c.large; }; big.src = c.large;
+  const hk = holoKind(c);
+  if (hk) $('cardIn').dataset.holo = hk; else delete $('cardIn').dataset.holo;
+  $('holoTag').textContent = HOLO_ES[hk] || ''; $('holoTag').classList.toggle('on', !!hk);
+  startTilt();
   $('mname').textContent = c.name;
   $('msub').textContent = `${c.set.name} · ${c.n}/${c.set.printed}`;
   const rows = [
@@ -751,6 +794,33 @@ function closeModal() {
   if (mi >= 0 && !isMine() && mlist === view) st.page = Math.floor(mi / perView());
   mi = -1; render();
 }
+
+/* ---------- Carta 3D ---------- */
+const c3 = $('card3d'), cin = $('cardIn');
+const tilt = { on:false, tx:.5, ty:.5, x:.5, y:.5, raf:0 };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tiltFrame(t) {
+  if (!$('modal').classList.contains('show')) { tilt.raf = 0; return; }
+  if (!tilt.on && !calm) { const a = t / 1500; tilt.tx = .5 + Math.cos(a) * .2; tilt.ty = .5 + Math.sin(a * 1.3) * .16; }
+  tilt.x += (tilt.tx - tilt.x) * .14; tilt.y += (tilt.ty - tilt.y) * .14;
+  const dx = tilt.x - .5, dy = tilt.y - .5, s = cin.style;
+  s.setProperty('--ry', (dx * 44).toFixed(2) + 'deg');
+  s.setProperty('--rx', (-dy * 36).toFixed(2) + 'deg');
+  s.setProperty('--mx', (tilt.x * 100).toFixed(1) + '%');
+  s.setProperty('--my', (tilt.y * 100).toFixed(1) + '%');
+  s.setProperty('--sx', (-dx * 40).toFixed(1));
+  s.setProperty('--sy', (-dy * 30).toFixed(1));
+  tilt.raf = requestAnimationFrame(tiltFrame);
+}
+function startTilt() { if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltFrame); }
+function tiltTo(e) {
+  const r = c3.getBoundingClientRect();
+  tilt.tx = Math.min(1.1, Math.max(-.1, (e.clientX - r.left) / r.width));
+  tilt.ty = Math.min(1.1, Math.max(-.1, (e.clientY - r.top) / r.height));
+}
+c3.addEventListener('pointerdown', e => { tilt.on = true; try { c3.setPointerCapture(e.pointerId); } catch {} tiltTo(e); });
+c3.addEventListener('pointermove', e => { if (tilt.on || e.pointerType === 'mouse') { tilt.on = true; tiltTo(e); } });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) c3.addEventListener(ev, e => { if (ev === 'pointerleave' && e.pointerType !== 'mouse') return; tilt.on = false; if (calm) { tilt.tx = tilt.ty = .5; } });
 
 /* ---------- URL ---------- */
 function saveHash() {
@@ -830,7 +900,7 @@ $('stage').addEventListener('drop', e => { const p = e.target.closest('.pocket[d
 
 $('modal').onclick = e => { if (e.target.id === 'modal' || e.target.id === 'mclose') closeModal(); };
 let mx = null, my = 0;
-$('modal').addEventListener('touchstart', e => { mx = e.touches[0].clientX; my = e.touches[0].clientY; }, {passive:true});
+$('modal').addEventListener('touchstart', e => { if (e.target.closest('#card3d')) { mx = null; return; } mx = e.touches[0].clientX; my = e.touches[0].clientY; }, {passive:true});
 $('modal').addEventListener('touchend', e => { if (mx === null) return; const dx = e.changedTouches[0].clientX - mx, dy = e.changedTouches[0].clientY - my; mx = null;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { const n = mi + (dx < 0 ? 1 : -1); if (n >= 0 && n < mlist.length) openModal(mlist, n); } });
 $('mprev').onclick = $('mprev2').onclick = () => openModal(mlist, mi - 1);
@@ -861,7 +931,7 @@ let lastPer = perView();
 addEventListener('resize', () => { const p = perView(); if (p !== lastPer) { st.page = Math.floor(st.page * lastPer / p); st.bpage = Math.floor(st.bpage * lastPer / p); lastPer = p; closePanels(); } render(); });
 
 /* ---------- Versión: si hay una más nueva publicada, recargar ---------- */
-const BUILD = '2026-12-04-d';
+const BUILD = '2026-12-09-a';
 if (location.protocol.startsWith('http')) fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(v => {
   if (!v || v.build === BUILD) return;
   let tried = ''; try { tried = sessionStorage.getItem('binder-reload'); } catch {}
