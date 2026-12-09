@@ -151,15 +151,62 @@ body.sheet #filters{transform:none;visibility:visible}
 #cardIn .shine,#cardIn .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
 #cardIn .glare{background:radial-gradient(farthest-corner circle at var(--mx,50%) var(--my,50%),#ffffffd9 0%,#ffffff59 18%,#00000073 95%);mix-blend-mode:overlay;opacity:.5}
 #cardIn .shine{opacity:0}
-#cardIn[data-holo] .shine{opacity:var(--so,.55);mix-blend-mode:color-dodge;
-  background-image:repeating-linear-gradient(115deg,#ff4d6d 0%,#ffb84d 7%,#f6ff4d 14%,#4dff88 21%,#4dd2ff 28%,#7a5cff 35%,#ff4dd8 42%,#ff4d6d 49%);
-  background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%);filter:brightness(.62) contrast(1.7) saturate(1.25)}
-#cardIn[data-holo] .shine::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay;opacity:.7;
-  background-image:radial-gradient(circle,#fff 0 .8px,transparent 1.6px),radial-gradient(circle,#fff 0 .6px,transparent 1.4px);
-  background-size:19px 23px,13px 17px;background-position:calc(var(--mx,50%) * .6) calc(var(--my,50%) * .6),calc(var(--mx,50%) * -.4) calc(var(--my,50%) * -.4)}
-#cardIn[data-holo=holo] .shine{clip-path:inset(10.5% 7.5% 46% 7.5% round 1.5%)}
-#cardIn[data-holo=full] .shine{--so:.5}
-#cardIn[data-holo=rainbow] .shine{--so:.7;filter:brightness(.7) contrast(1.5) saturate(1.6)}
+/* Cada tipo de foil tiene su propio patrón, como en las cartas reales */
+#cardIn{--rb:#ff4d6d 0%,#ffb84d 7%,#f6ff4d 14%,#4dff88 21%,#4dd2ff 28%,#7a5cff 35%,#ff4dd8 42%,#ff4d6d 49%;--art:inset(10.5% 7.5% 46% 7.5% round 1.5%);
+  --dots:radial-gradient(circle,#fff 0 .8px,transparent 1.6px),radial-gradient(circle,#fff 0 .6px,transparent 1.4px)}
+#cardIn[data-holo] .shine{opacity:var(--so,.55);mix-blend-mode:color-dodge;filter:brightness(.62) contrast(1.7) saturate(1.25);
+  background-size:260% 260%;background-position:var(--mx,50%) var(--my,50%)}
+#cardIn[data-holo] .shine::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay}
+/* Holo "cosmos" (Base a EX): galaxia de puntos, orbes y anillos dentro del dibujo */
+#cardIn[data-holo=cosmos] .shine{clip-path:var(--art);--so:.62;background-image:repeating-linear-gradient(125deg,var(--rb))}
+#cardIn[data-holo=cosmos] .shine::after{mix-blend-mode:screen;opacity:.9;background-image:
+  radial-gradient(circle,#fff 0 1.2px,transparent 2px),radial-gradient(circle,#ffffffcc 0 2.5px,transparent 3.5px),
+  radial-gradient(circle,transparent 0 5px,#ffffff99 5.5px 7px,transparent 8px),radial-gradient(circle,#ffffff59 0 10px,transparent 11px),radial-gradient(circle,#ffffff33 0 16px,transparent 17px);
+  background-size:23px 29px,53px 47px,71px 83px,113px 97px,167px 139px;
+  background-position:calc(var(--px,0px) * .2) calc(var(--py,0px) * .2),calc(var(--px,0px) * .5) calc(var(--py,0px) * .5),calc(var(--px,0px) * .8) calc(var(--py,0px) * .8),calc(var(--px,0px) * 1.2) calc(var(--py,0px) * 1.2),calc(var(--px,0px) * 1.7) calc(var(--py,0px) * 1.7)}
+/* Holo de líneas horizontales (Diamante y Perla a XY) */
+#cardIn[data-holo=linear] .shine{clip-path:var(--art);background-image:repeating-linear-gradient(180deg,var(--rb));background-size:100% 500%;background-position:0 var(--my,50%)}
+#cardIn[data-holo=linear] .shine::after{opacity:.5;background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+/* Holo de barras verticales (Sol y Luna, Espada y Escudo) */
+#cardIn[data-holo=vbars] .shine{clip-path:var(--art);background-image:repeating-linear-gradient(90deg,var(--rb));background-size:400% 100%;background-position:var(--mx,50%) 0}
+#cardIn[data-holo=vbars] .shine::after{opacity:.45;background-image:repeating-linear-gradient(90deg,transparent 0 5px,#fff 5px 6px,transparent 6px 13px)}
+/* Holo de lámina diagonal (Escarlata y Púrpura, Megaevolución) */
+#cardIn[data-holo=svholo] .shine{clip-path:var(--art);background-image:repeating-linear-gradient(135deg,var(--rb))}
+#cardIn[data-holo=svholo] .shine::after{opacity:.35;background-image:repeating-linear-gradient(135deg,transparent 0 2px,#fff 2px 3px)}
+/* Foil liso de carta completa (ex, EX, GX, V): una franja de luz que cruza */
+#cardIn[data-holo=sheen] .shine{--so:.5;background-size:300% 300%;background-image:linear-gradient(115deg,transparent 22%,#4dd2ff 36%,#ff4dd8 45%,#f6ff4d 53%,#4dff88 61%,transparent 76%)}
+#cardIn[data-holo=sheen] .shine::after{content:none}
+/* Foil texturizado (full art, VMAX, VSTAR): arcoíris con grabado de líneas cruzadas */
+#cardIn[data-holo=etched] .shine,#cardIn[data-holo=rainbow] .shine,#cardIn[data-holo=radiant] .shine,#cardIn[data-holo=shiny] .shine,#cardIn[data-holo=prism] .shine{--so:.5;background-image:repeating-linear-gradient(115deg,var(--rb))}
+#cardIn[data-holo=etched] .shine::after,#cardIn[data-holo=sir] .shine::after,#cardIn[data-holo=mono] .shine::after{opacity:.4;
+  background-image:repeating-linear-gradient(62deg,#fff 0 1px,transparent 1px 4px),repeating-linear-gradient(-62deg,#fff 0 1px,transparent 1px 5px);
+  background-position:calc(var(--px,0px) * .3) 0,calc(var(--px,0px) * -.3) 0}
+/* Arcoíris: más saturado, con grabado y escarcha */
+#cardIn[data-holo=rainbow] .shine{--so:.68;filter:brightness(.7) contrast(1.5) saturate(1.7)}
+#cardIn[data-holo=rainbow] .shine::after{opacity:.6;background-image:var(--dots),repeating-linear-gradient(62deg,#fff 0 1px,transparent 1px 4px);background-size:19px 23px,13px 17px,auto;
+  background-position:calc(var(--px,0px) * .6) calc(var(--py,0px) * .6),calc(var(--px,0px) * -.4) calc(var(--py,0px) * -.4),0 0}
+/* Dorada: destello de oro con escarcha */
+#cardIn[data-holo=gold] .shine{--so:.7;background-size:300% 300%;filter:brightness(.7) contrast(1.5);background-image:linear-gradient(115deg,transparent 20%,#ffd76a 38%,#fff3c4 50%,#ffb52e 62%,transparent 80%)}
+#cardIn[data-holo=gold] .shine::after{opacity:.8;background-image:var(--dots);background-size:17px 21px,11px 13px;background-position:calc(var(--px,0px) * .6) calc(var(--py,0px) * .6),calc(var(--px,0px) * -.4) calc(var(--py,0px) * -.4)}
+/* Ilustración: brillo suave con grano fino; la especial añade grabado */
+#cardIn[data-holo=illus] .shine,#cardIn[data-holo=sir] .shine{--so:.38;background-size:300% 300%;background-image:linear-gradient(115deg,transparent 25%,#bfeaff 42%,#ffd6f5 50%,#fff6c2 58%,transparent 75%)}
+#cardIn[data-holo=illus] .shine::after{opacity:.35;background-image:var(--dots);background-size:9px 11px,7px 9px}
+#cardIn[data-holo=sir] .shine{--so:.48}
+/* Radiante: rejilla de rombos */
+#cardIn[data-holo=radiant] .shine::after{opacity:.5;background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 10px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 10px);background-position:calc(var(--px,0px) * .4) 0,calc(var(--px,0px) * -.4) 0}
+/* Amazing: salpicón de arcoíris que sale del dibujo */
+#cardIn[data-holo=amazing] .shine{--so:.62;background-size:100% 100%;background-position:0 0;background-image:conic-gradient(from var(--ang,0deg) at 50% 30%,#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4dd2ff,#7a5cff,#ff4dd8,#ff4d6d);
+  -webkit-mask-image:radial-gradient(circle at 50% 30%,#000 0 36%,transparent 72%);mask-image:radial-gradient(circle at 50% 30%,#000 0 36%,transparent 72%)}
+#cardIn[data-holo=amazing] .shine::after{content:none}
+/* Shiny: franjas diagonales de escarcha */
+#cardIn[data-holo=shiny] .shine::after{opacity:.55;background-image:repeating-linear-gradient(125deg,transparent 0 14px,#fff 14px 22px),var(--dots);background-size:auto,15px 19px,11px 13px;background-position:calc(var(--px,0px) * .8) 0,0 0,5px 7px}
+/* Prisma: trama de puntos tipo panal */
+#cardIn[data-holo=prism] .shine::after{opacity:.5;background-image:radial-gradient(circle,#fff 0 3px,transparent 4px),radial-gradient(circle,#fff 0 3px,transparent 4px);background-size:16px 28px,16px 28px;background-position:0 0,8px 14px}
+/* ACE SPEC: franja magenta */
+#cardIn[data-holo=acespec] .shine{--so:.55;background-size:300% 300%;background-image:linear-gradient(115deg,transparent 22%,#ff4dd8 40%,#ffd1f4 50%,#b44dff 60%,transparent 78%)}
+#cardIn[data-holo=acespec] .shine::after{content:none}
+/* Blanco y negro: destello plateado con grabado */
+#cardIn[data-holo=mono] .shine{--so:.6;mix-blend-mode:overlay;filter:none;background-size:300% 300%;background-image:linear-gradient(115deg,transparent 25%,#fff 45%,#8a8a8a 55%,transparent 75%)}
 #holoTag{display:none;margin:0 0 10px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;width:fit-content;color:#111;background:linear-gradient(90deg,#ff8fa3,#ffd28f,#f3ff8f,#8fffb5,#8fe0ff,#b39dff,#ff8fe6)}
 #holoTag.on{display:block}
 /* brillo que recorre las holográficas en las páginas */
@@ -536,17 +583,34 @@ function compute() {
 
 /* ---------- ¿Qué cartas brillan? ---------- */
 const FOIL_SUB = new Set(['ex','EX','GX','V','VMAX','VSTAR','V-UNION','MEGA','BREAK','Prime','LEGEND','Star','Level-Up','LEVEL-UP','Radiant','TAG TEAM','Prism Star','Eternamax','Tera','ACE SPEC']);
+// El holo normal cambió de patrón en cada época
+const ERA = { 'Base':'cosmos','Gym':'cosmos','Neo':'cosmos','Other':'cosmos','E-Card':'cosmos','EX':'cosmos','NP':'cosmos','POP':'cosmos',
+  'Diamond & Pearl':'linear','Platinum':'linear','HeartGold & SoulSilver':'linear','Black & White':'linear','XY':'linear',
+  'Sun & Moon':'vbars','Sword & Shield':'vbars','Scarlet & Violet':'svholo','Mega Evolution':'svholo' };
 function holoKind(c) {
   if (c.hk !== undefined) return c.hk;
-  const r = D.rarities[c.rar] || '';
+  const r = D.rarities[c.rar] || '', era = ERA[c.set.series] || 'svholo';
   let k = '';
-  if (/Rainbow|Hyper|Secret/.test(r)) k = 'rainbow';
-  else if (/EX|GX|ex|LV\.X|\bV\b|VMAX|VSTAR|Ultra|Illustration|Shiny|Double|Prime|LEGEND|BREAK|Gallery|Black White|Pikachu|Futuristic|MEGA|Star|Shining|Amazing|Radiant/.test(r)) k = 'full';
-  else if (c.sub.some(x => FOIL_SUB.has(D.subtypes[x]))) k = 'full';
-  else if (/Holo|Classic|ACE|Prism/.test(r)) k = 'holo';
+  if (/Rainbow/.test(r)) k = 'rainbow';
+  else if (/Hyper/.test(r)) k = 'gold';
+  else if (r === 'Rare Secret') k = era === 'cosmos' ? 'cosmos' : era === 'vbars' || c.set.series === 'XY' ? 'gold' : 'etched';
+  else if (r === 'Special Illustration Rare') k = 'sir';
+  else if (/Illustration|Gallery/.test(r)) k = 'illus';
+  else if (/Radiant/.test(r)) k = 'radiant';
+  else if (/Amazing/.test(r)) k = 'amazing';
+  else if (/Shiny|Shining/.test(r)) k = /GX|Ultra/.test(r) ? 'etched' : 'shiny';
+  else if (/Prism/.test(r)) k = 'prism';
+  else if (/ACE/.test(r)) k = 'acespec';
+  else if (/Black White/.test(r)) k = 'mono';
+  else if (/VMAX|VSTAR|Ultra|BREAK|LEGEND|Pikachu|Futuristic|MEGA/.test(r)) k = 'etched';
+  else if (/EX|GX|ex|LV\.X|\bV\b|Double|Prime/.test(r)) k = 'sheen';
+  else if (/Holo|Classic/.test(r)) k = era;
+  else if (r === 'Rare' && era === 'svholo') k = 'svholo';
+  else if (c.sub.some(x => FOIL_SUB.has(D.subtypes[x]))) k = 'sheen';
   return c.hk = k;
 }
-const HOLO_ES = { holo:'✦ Holográfica', full:'✦ Foil completo', rainbow:'✦ Secreta / arcoíris' };
+const HOLO_ES = { cosmos:'Holo cosmos', linear:'Holo de líneas', vbars:'Holo de barras', svholo:'Holo de lámina', sheen:'Foil completo', etched:'Foil texturizado',
+  rainbow:'Arcoíris', gold:'Dorada', illus:'Ilustración', sir:'Ilustración especial', radiant:'Radiante', amazing:'Amazing', shiny:'Shiny', prism:'Prisma', acespec:'ACE SPEC', mono:'Blanco y negro' };
 
 /* ---------- Páginas 3x3 ---------- */
 const totalSlots = () => isMine() ? mine.pages * 9 : view.length;
@@ -763,7 +827,7 @@ function openModal(list, i) {
   const big = new Image(); big.onload = () => { if (mlist[mi] === c) $('mimg').src = c.large; }; big.src = c.large;
   const hk = holoKind(c);
   if (hk) $('cardIn').dataset.holo = hk; else delete $('cardIn').dataset.holo;
-  $('holoTag').textContent = HOLO_ES[hk] || ''; $('holoTag').classList.toggle('on', !!hk);
+  $('holoTag').textContent = hk ? '✦ ' + (HOLO_ES[hk] || 'Holográfica') : ''; $('holoTag').classList.toggle('on', !!hk);
   startTilt();
   $('mname').textContent = c.name;
   $('msub').textContent = `${c.set.name} · ${c.n}/${c.set.printed}`;
@@ -808,6 +872,9 @@ function tiltFrame(t) {
   s.setProperty('--rx', (-dy * 36).toFixed(2) + 'deg');
   s.setProperty('--mx', (tilt.x * 100).toFixed(1) + '%');
   s.setProperty('--my', (tilt.y * 100).toFixed(1) + '%');
+  s.setProperty('--px', (dx * 90).toFixed(1) + 'px');
+  s.setProperty('--py', (dy * 90).toFixed(1) + 'px');
+  s.setProperty('--ang', (tilt.x * 300).toFixed(0) + 'deg');
   s.setProperty('--sx', (-dx * 40).toFixed(1));
   s.setProperty('--sy', (-dy * 30).toFixed(1));
   tilt.raf = requestAnimationFrame(tiltFrame);
@@ -931,7 +998,7 @@ let lastPer = perView();
 addEventListener('resize', () => { const p = perView(); if (p !== lastPer) { st.page = Math.floor(st.page * lastPer / p); st.bpage = Math.floor(st.bpage * lastPer / p); lastPer = p; closePanels(); } render(); });
 
 /* ---------- Versión: si hay una más nueva publicada, recargar ---------- */
-const BUILD = '2026-12-09-a';
+const BUILD = '2026-12-09-b';
 if (location.protocol.startsWith('http')) fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(v => {
   if (!v || v.build === BUILD) return;
   let tried = ''; try { tried = sessionStorage.getItem('binder-reload'); } catch {}
